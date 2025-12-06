@@ -1,0 +1,1281 @@
+@font-face {
+    font-family: "SuisseIntl";
+    src: url("./fonts/SuisseIntl-Book.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body,
+button,
+input,
+select,
+label,
+textarea,
+p,
+div,
+span {
+    font-family: "SuisseIntl", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ------------------------- */
+/* Base Layout               */
+/* ------------------------- */
+
+html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    background: #050505;
+    color: #f5f5f5;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.2px;
+}
+
+.container {
+    display: flex;
+    height: 100vh;
+}
+
+/* ------------------------- */
+/* Controls Panel Container  */
+/* ------------------------- */
+
+.control-panel {
+    width: 380px;
+    min-width: 380px;
+    padding: 10px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 0;                 /* no gap - spacing handled by button margins */
+    background: #050505;    /* same as panels */
+    overflow: hidden; /* no scrolling here – only inside the block */
+}
+
+/* ------------------------- */
+/* FROSTED PANELS            */
+/* ------------------------- */
+
+.frosted-block {
+    background: rgba(10, 10, 10, 0.52); /* translucent, not pure black */
+    border-radius: 22px;
+    padding: 18px 20px;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow:
+        0 0 40px rgba(0, 0, 0, 0.55),
+        inset 0 0 1px rgba(255, 255, 255, 0.20);
+}
+
+/* FIRST PANEL: internal scroll container */
+.main-control-block {
+    margin-top: 0;
+    overflow-y: auto;
+}
+
+/* hide scrollbar visually but keep scroll */
+.main-control-block::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+}
+
+.main-control-block {
+    scrollbar-width: none;
+}
+
+/* Panel section styling */
+.panel-section {
+    margin-bottom: 0;           /* spacing handled by button margins */
+}
+
+/* Title - align with panel titles (copy exact padding-left from panel headers) */
+.controls-title,
+.tool-title,
+#tool-title,
+h1.title,
+.title,
+.panel-header {
+    font-size: 12px;
+    font-weight: 400;
+    color: #e5e5e5;
+    padding-left: 0 !important;    /* panel-toggle uses padding: 0, so padding-left: 0 - match exactly */
+    padding-right: 0 !important;
+    margin-left: 15px !important;   /* match panel-toggle's margin-left: 15px exactly */
+    margin-right: 15px !important;  /* match panel-toggle's margin-right: 15px */
+    margin-top: 15px;
+    margin-bottom: 20px;
+    text-align: left !important;
+    width: auto !important;
+}
+
+/* Panel titles (accordion buttons) */
+.panel-toggle,
+.accordion-button {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    
+    padding: 0 !important;    /* REMOVE ALL default padding */
+    margin: 0 !important;
+    
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-size: 12px;
+    color: #ffffff;
+    
+    margin-left: 15px;        /* left alignment */
+    margin-right: 15px;
+    margin-top: 0;            /* first panel starts immediately (container padding handles top spacing) */
+    padding-bottom: 6px;      /* slight breathing room for the line */
+    
+    border-bottom: 1px solid #3a3a3a;
+    box-sizing: border-box;
+    outline: none;
+    cursor: pointer;
+}
+
+/* Remove hover box */
+.panel-toggle:hover,
+.panel-toggle:focus,
+.accordion-button:hover,
+.accordion-button:focus {
+    background: transparent !important;
+    color: #ffffff;
+}
+
+/* Remove arrow indicator */
+.panel-toggle::after,
+.accordion-button::after {
+    display: none !important;
+}
+
+/* Remove expanded-state formatting */
+.panel-toggle:not(.collapsed),
+.accordion-button:not(.collapsed) {
+    background: transparent !important;
+    color: #ffffff;
+}
+
+.panel-toggle + .panel-content {
+    margin-top: 6px;
+}
+
+/* First panel - no top margin since container padding handles spacing */
+.panel-toggle:first-of-type,
+.accordion-button:first-of-type {
+    margin-top: 0 !important;
+}
+
+/* Subsequent panels - consistent spacing */
+.panel-toggle:not(:first-of-type),
+.accordion-button:not(:first-of-type) {
+    margin-top: 6px;          /* tight spacing between panels */
+}
+
+/* Optional: remove bottom border on the last one if you prefer */
+.panel-toggle:last-child,
+.accordion-button:last-child {
+    border-bottom: 1px solid #3a3a3a; /* same as other buttons, or set to none if you want no final line */
+}
+
+.panel-content {
+    display: none;
+}
+
+/* Accordion content area - align with panel titles */
+.panel-content,
+.accordion-body {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+    padding: 8px 0 12px 15px;  /* top: 8px, right: 0, bottom: 12px, left: 15px (match panel title) */
+}
+
+/* Remove extra inner spacing */
+.panel-content > * {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+}
+
+/* Ensure gradient/parameter boxes stay aligned */
+.input-group,
+.slider-row,
+.dropdown-row {
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+}
+
+.panel-content.open {
+    display: block;
+}
+
+/* ------------------------- */
+/* Titles                    */
+/* ------------------------- */
+
+.control-panel h2,
+.control-panel h3 {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 500;
+    font-size: 12px;
+    color: #f1f1f1;
+    text-transform: none;
+}
+
+.control-panel h2 {
+    margin-bottom: 26px;
+}
+
+.control-panel h3 {
+    margin-bottom: 16px;
+}
+
+/* ------------------------- */
+/* Sticky Export Toggle Box  */
+/* ------------------------- */
+
+/* EXPORT PANEL — sticky, full-opaque, frosted */
+.export-block.sticky-export {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    margin-bottom: 20px;
+    background: rgba(8, 8, 8, 0.9); /* opaque enough so nothing shows through */
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    box-shadow:
+        0 -12px 30px rgba(0, 0, 0, 0.85),
+        inset 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+/* Export toggle inside its own rounded box */
+.export-toggle {
+    width: 100%;
+    background: rgba(35,35,35,0.95);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 3px;         /* your reduced rounding */
+    padding: 10px 14px;         /* adjust if needed */
+    display: flex;
+    align-items: center;        /* vertically centers text + arrow */
+    justify-content: space-between;
+    color: #f7f7f7;
+    font-size: 12px;
+    cursor: pointer;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    margin: 0;
+    box-sizing: border-box;
+}
+
+.export-toggle:hover {
+    background: rgba(45,45,45,0.95);
+}
+
+.export-toggle-icon {
+    transition: transform 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.export-block.open .export-toggle-icon {
+    transform: rotate(180deg);
+}
+
+/* Export content (collapsible) */
+.export-content {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    margin-top: 12px;
+    transition: max-height 0.3s ease, opacity 0.25s ease;
+}
+
+.export-block.open .export-content {
+    max-height: 500px; /* enough for all export controls */
+    opacity: 1;
+}
+
+/* ------------------------- */
+/* Control Items             */
+/* ------------------------- */
+
+.control-item {
+    margin-bottom: 15px;
+}
+
+.control-item label {
+    font-size: 12px;
+    color: #b3b3b3;
+    margin-bottom: 4px;
+    display: block;
+}
+
+.control-row {
+    margin-bottom: 12px;
+}
+
+.control-row label {
+    display: block;
+    margin-bottom: 4px;
+    color: #b3b3b3;
+}
+
+.control-item span {
+    display: inline-block;
+    margin-left: 8px;
+    font-size: 12px;
+    color: #b3b3b3;
+    min-width: 50px;
+}
+
+/* ------------------------- */
+/* Inputs & Selects          */
+/* ------------------------- */
+
+.control-panel input[type="text"],
+.control-panel input[type="number"],
+.control-panel select {
+    width: 100%;
+    background: #262626;
+    border: 1px solid #343434;
+    color: #f3f3f3;
+    padding: 6px 22px 6px 8px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-family: inherit;
+    appearance: none;
+    -moz-appearance: none;
+    -webkit-appearance: none;
+    box-sizing: border-box;
+}
+
+/* Sliders: grey cube thumb */
+.control-panel input[type="range"] {
+    width: 100%;
+    -webkit-appearance: none;
+    background: transparent;
+    padding: 0;
+    margin: 4px 0;
+}
+
+.control-panel input[type="range"]::-webkit-slider-runnable-track {
+    height: 3px;
+    background: #3a3a3a;
+    border-radius: 999px;
+}
+
+.control-panel input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: #d0d0d0;
+    border: 1px solid #555;
+    margin-top: -4px;
+}
+
+.control-panel input[type="range"]::-moz-range-track {
+    height: 3px;
+    background: #3a3a3a;
+    border-radius: 999px;
+}
+
+.control-panel input[type="range"]::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    background: #d0d0d0;
+    border: 1px solid #555;
+}
+
+/* Buttons */
+button {
+    background: #333333;
+    border: 1px solid #444444;
+    color: #f2f2f2;
+    padding: 7px 10px;
+    border-radius: 3px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 6px;
+}
+
+button:hover {
+    background: #3b3b3b;
+}
+
+button.active-button {
+    background: #404040;
+    border-color: #5a5a5a;
+}
+
+/* ------------------------- */
+/* Color Input Groups        */
+/* ------------------------- */
+
+.color-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.color-swatch {
+    width: 24px;
+    height: 24px;
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid #3a3a3a;
+    background: #202020;
+    flex-shrink: 0;
+}
+
+.color-swatch input[type="color"] {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: none;
+    background: transparent;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+}
+
+.color-swatch input[type="color"]::-webkit-color-swatch {
+    border-radius: 3px;
+    border: none;
+}
+
+.color-swatch input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+
+.color-row input[type="text"] {
+    flex: 1;
+}
+
+/* Button group for label position */
+.button-group {
+    display: inline-flex;
+    gap: 8px;
+    width: 100%;
+}
+
+.button-group button {
+    flex: 1;
+    margin-top: 0;
+}
+
+/* Ring-specific controls */
+.ring-control {
+    background: #2a2a2a;
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 4px;
+    border: 1px solid #3a3a3a;
+}
+
+.ring-control h3 {
+    font-size: 12px;
+    font-weight: 500;
+    margin-bottom: 10px;
+    color: #f0f0f0;
+    text-transform: none;
+}
+
+/* ------------------------- */
+/* Preview Panel             */
+/* ------------------------- */
+
+.preview-panel {
+    flex: 1;
+    background: #1b1b1b;
+    padding: 20px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.visual-area {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #1b1b1b;
+    position: relative;
+    overflow: hidden;
+}
+
+#scene {
+    width: 100%;
+    height: 100%;
+    max-width: 100vh;
+    max-height: 100vw;
+    display: block;
+    background: transparent;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+    }
+    
+    .control-panel {
+        width: 100%;
+        max-height: 40vh;
+        border-right: none;
+        border-bottom: 1px solid #2a2a2a;
+    }
+    
+    .visual-area,
+    .preview-panel {
+        max-height: 60vh;
+    }
+}
+
+/* Accessibility */
+.control-item label:focus-within {
+    outline: 2px solid #4a4a4a;
+    outline-offset: 2px;
+}
+
+/* ============================================ */
+/* OVERRIDES - Force SuisseIntl & Clean Layout */
+/* ============================================ */
+
+/* 1. Global font – make sure EVERYTHING uses SuisseIntl */
+@font-face {
+    font-family: "SuisseIntl";
+    src: url("./fonts/SuisseIntl-Regular.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+html, body,
+h1, h2, h3, h4, h5, h6,
+p, span, div, label,
+button, input, select, option, textarea {
+    font-family: "SuisseIntl", -apple-system, BlinkMacSystemFont, sans-serif !important;
+    font-size: 12px;
+}
+
+/* 2. Make the gradient the only page background */
+body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+/* 3. Remove the black background behind the panels */
+.controls-panel,
+.control-panel {
+    background: transparent !important;
+    box-shadow: none;
+    border: none;
+    margin-top: 0;          /* no extra top margin */
+    padding: 10px;
+    box-sizing: border-box;
+}
+
+/* 4. Keep background ONLY on the two cards themselves */
+.main-panel,
+.frosted-block.main-control-block {
+    background: #1f1f1f;     /* brighter black */
+    padding: 20px 10px 0 10px;  /* top: 20px (15px + 5px), left/right: 10px */
+    border-radius: 0;
+    border: none;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0;                  /* no gap - spacing handled by button margins */
+    height: calc(100vh - 120px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    margin-top: 0;           /* ensure no extra gap after removing title */
+}
+
+.export-panel,
+.frosted-block.export-block {
+    background: #1f1f1f;
+    border-radius: 3px;
+    padding: 15px;
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    box-sizing: border-box;
+}
+
+/* ============================================ */
+/* CSS PATCH - Layout & Styling Overrides      */
+/* ============================================ */
+
+/* 1) Remove the black strip under the panel (keep gradient working) */
+/* Left column wrapper and controls: no background */
+.app,
+/* Duplicate rule removed - using the one above with padding: 10px */
+
+/* 2) Make each control row a single line (label + control) */
+.control-row,
+.color-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    padding-left: 0 !important;
+    margin-left: 0 !important;
+}
+
+.control-row label,
+.color-row label {
+    flex: 0 0 32%;       /* left column */
+    color: #c9c9c9;
+}
+
+/* right side: stretch controls to fill */
+.control-row input,
+.control-row select,
+.control-row .color-input-wrapper,
+.control-row .button-group {
+    flex: 1;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* slider + value layout */
+.control-row input[type="range"] {
+    flex: 1;
+}
+
+.slider-value {
+    flex: 0 0 auto;
+    min-width: 32px;
+    text-align: right;
+    color: #d0d0d0;
+}
+
+/* color-row: keep swatch small, let hex input grow */
+.color-row .color-swatch {
+    flex: 0 0 auto;
+    width: 24px;
+}
+
+.color-row .color-input-wrapper,
+.color-row input[type="text"] {
+    flex: 1;
+    box-sizing: border-box;
+}
+
+/* 3) Motion behaviours: handled by .motion-row and .motion-buttons rules below */
+
+/* 4) Export button radius to match other frames */
+.export-panel,
+.frosted-block.export-block {
+    border-radius: 24px;   /* same as main panel */
+}
+
+.export-toggle {
+    border-radius: 18px;   /* same as other inner buttons */
+}
+
+/* Number position: buttons under the title */
+.number-position-row {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.number-position-row label {
+    flex: 0 0 auto;
+    margin-bottom: 6px;
+}
+
+.number-position-buttons {
+    width: 100%;
+    display: flex;
+    gap: 8px;
+}
+
+/* Motion behaviours: title, then buttons stacked vertically */
+.motion-row {
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.motion-row label {
+    flex: 0 0 auto;
+    margin-bottom: 6px;
+}
+
+.motion-buttons {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.motion-buttons button {
+    width: 100%;
+}
+
+/* Preset buttons - same style as motion buttons */
+.button-column {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+}
+
+.preset-button {
+    width: 100%;
+}
+
+.preset-reset-button {
+    margin-top: 18px !important;  /* same spacing as Pause button */
+}
+
+/* Hide the "Background Type:" label text */
+label[for="bg-type"] {
+    display: none;
+}
+
+/* ============================================ */
+/* UI Updates - Background, Buttons, Labels    */
+/* ============================================ */
+
+
+/* 2) Reduce export button corner radius */
+.export-panel button,
+.export-toggle {
+    border-radius: 12px !important;
+}
+
+.export-panel summary {
+    border-radius: 12px !important;
+}
+
+/* 3) Remove strokes/borders from all buttons */
+button,
+.button,
+.button-group button {
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* 4) Ensure section titles + labels start with capital letter */
+.control-row label,
+.section-title,
+.main-panel label,
+.export-panel label,
+.control-panel label,
+h3 {
+    text-transform: capitalize !important;
+}
+
+/* 5) Make buttons match the new dark UI aesthetic */
+button {
+    background: #2a2a2a !important;
+    color: #f0f0f0 !important;
+    border-radius: 16px;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+button:hover {
+    background: #3a3a3a !important;
+}
+
+button.active,
+button.active-button {
+    background: #3a3a3a !important;
+}
+
+/* Buttons: no stroke, small radius everywhere */
+button,
+.button,
+.button-group button,
+.motion-buttons button,
+.number-position-buttons button,
+.export-toggle,
+.export-panel button {
+    border-radius: 3px !important;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+/* ============================================ */
+/* Layout Cleanup - Remove Inner Boxes         */
+/* ============================================ */
+
+/* Remove ALL inner background boxes (except control-section which has borders) */
+.section,
+.block,
+.panel-inner,
+.panel-section {
+    background: none !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+}
+
+/* Ensure all text aligns to the 15px margin */
+.control-section h2,
+.control-section h3,
+label,
+p,
+span,
+button {
+    margin-left: 0;
+    padding-left: 0;
+}
+
+/* Image Mode Section */
+#imageModeSection {
+    margin-top: 8px;
+}
+
+#imageModeSection .control-row {
+    margin-bottom: 6px;
+}
+
+/* ============================================ */
+/* Panel Styling Updates                        */
+/* ============================================ */
+
+/* Main settings panel */
+.main-panel,
+.frosted-block.main-control-block {
+    background: #050505;   /* dark black */
+    border-radius: 12px;   /* subtle rounding */
+    border: none;
+    box-shadow: none;
+    padding: 0 10px 8px 10px;          /* top padding 0 since title covers it */
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    max-height: calc(100vh - 110px);  /* leave space for export */
+    overflow-y: auto;
+    position: relative;
+}
+
+/* Panel title styling moved to .title-bar (see Title Bar + Info Toggle section) */
+
+
+/* Export panel */
+.export-panel,
+.frosted-block.export-block {
+    padding: 0 10px 10px 10px;   /* same 10px bottom as the sides */
+    margin-top: 10px;
+    position: sticky;
+    bottom: 0;
+    background: #050505;        /* ensures nothing shows behind */
+    z-index: 5;
+    border-radius: 12px;
+    border: none;
+    box-shadow: none;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.export-panel button {
+    border-radius: 3px;
+    border: none;
+}
+
+/* push export buttons to bottom inside export panel */
+.export-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+}
+
+.export-content .control-item:has(#export-png),
+.export-content .control-item:has(#exportSequenceButton) {
+    margin-top: auto;
+}
+
+/* Fallback for browsers that don't support :has() */
+#export-png,
+#exportSequenceButton {
+    margin-top: auto;
+}
+
+/* Ensure nothing peeks under when scrolling */
+.export-panel::before,
+.frosted-block.export-block::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: #050505;
+    border-radius: 12px;
+    z-index: -1;
+}
+
+/* Control section spacing handled by border rules in collapsible sections */
+
+/* Hide/show number animation controls based on mode */
+#pulseControls.hidden,
+#glitchControls.hidden {
+    display: none;
+}
+
+/* ============================================ */
+/* Spacing and Consistency Fixes                */
+/* ============================================ */
+
+/* Update background to #191919 */
+body {
+    background: #191919 !important;
+}
+
+html {
+    background: #191919 !important;
+}
+
+.control-panel {
+    background: #191919 !important;
+}
+
+.main-panel,
+.frosted-block.main-control-block {
+    background: #191919 !important;
+}
+
+.export-panel,
+.frosted-block.export-block {
+    background: #191919 !important;
+}
+
+.title-bar {
+    background: #191919 !important;
+}
+
+.export-panel::before,
+.frosted-block.export-block::before {
+    background: #191919 !important;
+}
+
+/* Ensure all buttons have 3px border-radius */
+button,
+.button,
+.button-group button,
+.motion-buttons button,
+.number-position-buttons button,
+.export-toggle,
+.export-panel button,
+#export-png,
+#exportSequenceButton,
+#animation-toggle {
+    border-radius: 3px !important;
+}
+
+/* Triple the top margin above the Pause button */
+#animation-toggle {
+    margin-top: 18px !important;  /* was 6px, now 18px (3x) */
+}
+
+/* Consistent spacing between stacked buttons */
+.motion-buttons {
+    gap: 8px;  /* consistent spacing between motion buttons */
+}
+
+.motion-buttons button {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+/* Spacing between FPS selector and Export PNG Sequence button */
+.export-sequence-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;  /* consistent spacing between all elements */
+}
+
+.export-sequence-controls label {
+    margin-bottom: 4px;
+    display: block;
+}
+
+.export-note {
+    font-size: 11px;
+    color: #999;
+    margin: 8px 0;
+    font-style: italic;
+}
+
+.export-sequence-controls select,
+.export-sequence-controls input[type="number"] {
+    margin-bottom: 0;  /* gap handles spacing */
+    display: block;
+    width: 100%;
+}
+
+.export-sequence-controls #exportSequenceButton {
+    margin-top: 0;  /* gap handles spacing */
+    margin-bottom: 0;
+    width: 100%;
+}
+
+/* Ensure export buttons have consistent spacing */
+.export-content .control-item {
+    margin-bottom: 8px;  /* consistent spacing in export section */
+}
+
+.export-content .control-item:last-child {
+    margin-bottom: 0;
+}
+
+/* Ensure no overlapping elements */
+.control-item {
+    margin-bottom: 8px;  /* consistent spacing */
+}
+
+.control-item:last-child {
+    margin-bottom: 0;
+}
+
+/* Ensure SuisseIntl-Regular font everywhere */
+@font-face {
+    font-family: "SuisseIntl-Regular";
+    src: url("./fonts/SuisseIntl-Regular.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+html, body,
+h1, h2, h3, h4, h5, h6,
+p, span, div, label,
+button, input, select, option, textarea {
+    font-family: "SuisseIntl-Regular", "SuisseIntl", -apple-system, BlinkMacSystemFont, sans-serif !important;
+}
+
+/* ------------------------- */
+/* Collapsible Sections      */
+/* ------------------------- */
+
+/* Remove default marker */
+.control-section summary {
+    list-style: none;
+}
+
+.control-section summary::-webkit-details-marker {
+    display: none;
+}
+
+/* No extra margin needed since we're using :not(:last-of-type) for bottom borders */
+
+/* Keep the main controls panel tight to the edges */
+.controls-panel, .main-panel, .control-panel {
+    padding: 10px;            /* tight padding from outer black background */
+    background: #191919;      /* same as global background color */
+}
+
+/* ------------------------- */
+/* Fade-in Animation         */
+/* ------------------------- */
+
+@keyframes fadeInSoft {
+    0% {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Shared class for things that should fade in on initial load */
+.fade-in-on-load {
+    opacity: 0;
+    animation: fadeInSoft 600ms ease-out forwards;
+}
+
+/* Slightly stagger the canvas timing so it comes in after the UI */
+.fade-in-on-load.canvas-fade {
+    animation-delay: 0.15s;
+}
+
+/* ------------------------- */
+/* Title Bar + Info Toggle   */
+/* ------------------------- */
+
+.title-bar {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;              /* this defines top and right padding */
+    background-color: #191919;       /* same as panel background */
+}
+
+/* Keep title small; same size as other labels */
+.panel-title {
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.01em;
+}
+
+/* Information header */
+#infoLink {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    font-size: 12px;
+    color: #ffffff;
+    cursor: pointer;
+    z-index: 9999; /* ensures it's above the gradient + panels */
+    opacity: 0.9;
+    font-family: 'SuisseIntl-Regular', sans-serif;
+}
+
+#infoLink:hover {
+    opacity: 1;
+}
+
+/* ------------------------- */
+/* Info Overlay               */
+/* ------------------------- */
+
+.info-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: #191919;
+    z-index: 9999;
+    display: none;            /* JS toggles to flex */
+    justify-content: flex-end;
+    align-items: flex-start;
+    cursor: pointer;          /* clicking anywhere closes */
+}
+
+.info-overlay.visible {
+    display: flex;
+}
+
+.info-inner {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    max-width: 720px;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.info-top {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-bottom: 32px;
+}
+
+.info-title {
+    font-size: 12px;
+    line-height: 1.3;
+    margin: 0 0 8px 0;
+    font-weight: 500;
+}
+
+.info-paragraph {
+    font-size: 12px;
+    line-height: 1.3;
+    margin: 0;
+    max-width: none;          /* allow it to be longer horizontally */
+}
+
+.info-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+}
+
+.info-meta-column {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.info-meta-label {
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+.info-meta-value {
+    font-size: 12px;
+    line-height: 1.3;
+    opacity: 0.7;
+}
+
+.info-meta-right {
+    text-align: right;
+}
+
+/* Ensure all text inside overlay uses 12px / tighter leading */
+.info-overlay,
+.info-overlay * {
+    font-size: 12px;
+    line-height: 1.3;
+}
+
+/* Force all typography on the Information page to 12px */
+#infoOverlay,
+#infoOverlay * {
+    font-size: 12px !important;
+    line-height: 1.4; /* optional, keeps it readable */
+}
+
+.info-overlay {
+    color: #d0d0d0; /* light grey text color */
+}
+
+.info-title {
+    color: #f2f2f2; /* slightly brighter for title */
+}
+
+@media (max-width: 900px) {
+    .info-inner {
+        max-width: 100%;
+        padding: 24px 20px;
+    }
+
+    .info-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .info-meta-right {
+        text-align: left;
+    }
+}

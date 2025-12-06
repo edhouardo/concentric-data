@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Concentric Circles Visualization</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <div id="infoLink">Information</div>
+        <!-- Control Panel -->
+        <aside class="control-panel fade-in-on-load">
+            <!-- PANEL 1 — SETTINGS / ALL CONTROLS EXCEPT EXPORT -->
+            <div class="frosted-block main-control-block">
+                <!-- Background Section -->
+                <div class="panel-section">
+                    <button class="panel-toggle" data-panel="background">Background</button>
+                    <div class="panel-content" data-panel-content="background">
+                        <div class="control-item">
+                            <label for="bg-type">Background Type:</label>
+                            <select id="bg-type">
+                                <option value="solid">Solid</option>
+                                <option value="gradient" selected>Gradient</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-item" id="bg-solid-controls">
+                            <div class="color-row">
+                                <label for="bg-color">Background (solid):</label>
+                                <div class="color-swatch">
+                                    <input type="color" id="bg-color" value="#808080">
+                                </div>
+                                <input type="text" id="bg-color-hex" maxlength="7" placeholder="#808080">
+                            </div>
+                        </div>
+                        
+                        <div class="control-item" id="bg-gradient-controls" style="display: none;">
+                            <div class="color-row">
+                                <label for="bg-color-a">Background A:</label>
+                                <div class="color-swatch">
+                                    <input type="color" id="bg-color-a" value="#707070">
+                                </div>
+                                <input type="text" id="bg-color-a-hex" maxlength="7" placeholder="#707070">
+                            </div>
+                            <div class="color-row">
+                                <label for="bg-color-b">Background B:</label>
+                                <div class="color-swatch">
+                                    <input type="color" id="bg-color-b" value="#909090">
+                                </div>
+                                <input type="text" id="bg-color-b-hex" maxlength="7" placeholder="#909090">
+                            </div>
+                            <div class="control-item">
+                                <div class="control-row">
+                                    <label for="bg-angle">Gradient Angle:</label>
+                                    <input type="range" id="bg-angle" min="0" max="360" value="180">
+                                    <div class="slider-value" id="bg-angle-value">180°</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-item">
+                            <div class="control-row">
+                                <label for="font-size">Font Size:</label>
+                                <input type="range" id="font-size" min="10" max="32" value="16">
+                                <div class="slider-value" id="font-size-value">16px</div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-item">
+                            <label for="font-weight">Font Weight:</label>
+                            <select id="font-weight">
+                                <option value="300">Light</option>
+                                <option value="400">Regular</option>
+                                <option value="500">Medium</option>
+                                <option value="700">Bold</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-item">
+                            <div class="color-row">
+                                <label for="textColorPicker">Text color:</label>
+                                <div class="color-swatch">
+                                    <input type="color" id="textColorPicker">
+                                </div>
+                                <input type="text" id="textColorHex" maxlength="7" placeholder="#333333">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Number & Motion Section -->
+                <!-- Motion Section -->
+                <div class="panel-section">
+                    <button class="panel-toggle" data-panel="motion">Motion</button>
+                    <div class="panel-content" data-panel-content="motion">
+                        <div class="control-row motion-row">
+                            <label>Motion Behaviours</label>
+                            <div class="button-group motion-buttons" id="motionPresetGroup">
+                                <button type="button" id="motionPresetOrbit">Orbit</button>
+                                <button type="button" id="motionPresetOffsetPath">Offset path</button>
+                                <button type="button" id="motionPresetNestedOrbit">Nested orbit</button>
+                                <button type="button" id="motionPresetNestedOrbitGrow">Nested orbit + labels</button>
+                            </div>
+                        </div>
+                        
+                        <div class="control-item">
+                            <button id="animation-toggle">Pause</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Numbers Section -->
+                <div class="panel-section">
+                    <button class="panel-toggle" data-panel="numbers">Numbers</button>
+                    <div class="panel-content" data-panel-content="numbers">
+                        <div class="control-row number-position-row">
+                            <label>Number Position</label>
+                            <div class="button-group number-position-buttons" id="labelPositionGroup">
+                                <button type="button" id="labelPosOutline">On outline</button>
+                                <button type="button" id="labelPosInside">Inside circle</button>
+                            </div>
+                        </div>
+                        
+                        <div class="control-item">
+                            <div class="control-row">
+                                <label for="total-labels">Total Labels:</label>
+                                <input type="range" id="total-labels" min="1" max="36" step="1" value="18">
+                                <div class="slider-value" id="total-labels-value">18</div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-item">
+                            <label for="numbers-only-toggle">Numbers only</label>
+                            <input type="checkbox" id="numbers-only-toggle">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Rings Section -->
+                <div class="panel-section">
+                    <button class="panel-toggle" data-panel="rings">Rings</button>
+                    <div class="panel-content" data-panel-content="rings">
+                        <div class="control-item">
+                            <div class="control-row">
+                                <label for="circleStrokeWidth">Circle Stroke Width:</label>
+                                <input type="range" id="circleStrokeWidth" min="0.5" max="6" step="0.5" value="1.5">
+                                <div class="slider-value" id="circleStrokeWidth-value">1.5</div>
+                            </div>
+                        </div>
+
+                        <div class="control-item">
+                            <div class="color-row">
+                                <label for="circleColorPicker">Circle color:</label>
+                                <div class="color-swatch">
+                                    <input type="color" id="circleColorPicker">
+                                </div>
+                                <input type="text" id="circleColorHex" maxlength="7" placeholder="#a0a0a0">
+                            </div>
+                        </div>
+                        
+                        <div class="control-item">
+                            <div class="control-row">
+                                <label for="ring-count">Number of Rings:</label>
+                                <input type="range" id="ring-count" min="1" max="5" value="3">
+                                <div class="slider-value" id="ring-count-value">3</div>
+                            </div>
+                        </div>
+                        
+                        <div id="ring-controls">
+                            <!-- Dynamically generated ring controls -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pattern Fill Section -->
+                <div class="panel-section">
+                    <button class="panel-toggle" data-panel="pattern-fill">Pattern Fill</button>
+                    <div class="panel-content" data-panel-content="pattern-fill">
+                        <div class="control-item">
+                            <label for="patternFillEnabled">Pattern Fill:</label>
+                            <select id="patternFillEnabled">
+                                <option value="off" selected>Off</option>
+                                <option value="on">On</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-item">
+                            <label for="patternStyle">Pattern Style:</label>
+                            <select id="patternStyle">
+                                <option value="flat" selected>Flat dots</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-row">
+                            <label for="dotColor">Dot Color</label>
+                            <input type="color" id="dotColor" value="#ffffff">
+                        </div>
+                        
+                        <div class="control-item">
+                            <div class="control-row">
+                                <label for="dotSize">Dot size:</label>
+                                <input type="range" id="dotSize" min="1" max="8" step="0.5" value="2">
+                                <div class="slider-value" id="dotSize-value">2</div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-item">
+                            <div class="control-row">
+                                <label for="dotSpacing">Dot spacing:</label>
+                                <input type="range" id="dotSpacing" min="4" max="20" step="1" value="8">
+                                <div class="slider-value" id="dotSpacing-value">8</div>
+                            </div>
+                        </div>
+                        
+                        <div class="control-item">
+                            <div class="control-row">
+                                <label for="dotOpacity">Dot opacity:</label>
+                                <input type="range" id="dotOpacity" min="0.1" max="1.0" step="0.05" value="0.4">
+                                <div class="slider-value" id="dotOpacity-value">0.4</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Emboss Section -->
+                <div class="panel-section">
+                    <button class="panel-toggle" data-panel="emboss">Emboss</button>
+                    <div class="panel-content" data-panel-content="emboss">
+                        <div class="control-item">
+                            <label for="emboss-mode">Emboss Mode:</label>
+                            <select id="emboss-mode">
+                                <option value="none">None</option>
+                                <option value="subtle" selected>Subtle</option>
+                                <option value="strong">Strong</option>
+                            </select>
+                        </div>
+                        
+                        <div class="control-item" id="emboss-intensity-control">
+                            <div class="control-row">
+                                <label for="emboss-intensity">Emboss Intensity:</label>
+                                <input type="range" id="emboss-intensity" min="0" max="1" step="0.01" value="0.5">
+                                <div class="slider-value" id="emboss-intensity-value">0.5</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Presets Section -->
+                <div class="panel-section">
+                    <button class="panel-toggle" id="presets-header" data-panel="presets">Presets</button>
+                    <div class="panel-content" id="presets-content" data-panel-content="presets">
+                        <div id="preset-buttons" class="button-column">
+                            <button class="control-button preset-button" data-preset="P1">P-1</button>
+                            <button class="control-button preset-button" data-preset="P2">P-2</button>
+                            <button class="control-button preset-button" data-preset="P3">P-3</button>
+                            <button class="control-button preset-button" data-preset="P4">P-4</button>
+                            <button class="control-button preset-button" data-preset="P5">P-5</button>
+                            <button class="control-button preset-button" data-preset="P6">P-6</button>
+                            <button class="control-button preset-button" data-preset="P7">P-7</button>
+                            <button class="control-button preset-button" data-preset="P8">P-8</button>
+                            <button class="control-button preset-button" data-preset="P9">P-9</button>
+                            <button class="control-button preset-button preset-reset-button" data-preset="RESET">Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- PANEL 2 — STICKY EXPORT PANEL -->
+            <div class="frosted-block export-block sticky-export">
+                <button type="button" class="export-toggle" id="exportToggle">
+                    <span>Export</span>
+                    <span class="export-toggle-icon">⌄</span>
+                </button>
+                
+                <div class="export-content" id="exportContent">
+                    <div class="control-item">
+                        <label for="export-size">Export Size:</label>
+                        <select id="export-size">
+                            <option value="2160x2700" selected>2160×2700</option>
+                            <option value="2160x2160">2160×2160</option>
+                        </select>
+                    </div>
+                    
+                    <div class="control-item">
+                        <button id="export-png">Export PNG</button>
+                    </div>
+                    
+                    <div class="control-item export-sequence-controls">
+                        <p class="export-note">
+                            Exports a motion run at 60 fps
+                            (length depends on the selected motion preset).
+                            Import at 60 fps for matching timing.
+                            For a perfect loop, trim start and end frames where the
+                            visual state matches most closely.
+                        </p>
+
+                        <button id="exportSequenceButton">Export PNG Sequence</button>
+
+                        <div id="exportProgress" style="font-size:12px; opacity:0;">
+                            Exporting…
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- Visual Area -->
+        <main class="visual-area preview-panel canvas-fade fade-in-on-load">
+            <svg id="scene"></svg>
+        </main>
+    </div>
+    
+    <!-- Info Overlay -->
+    <div id="infoOverlay" class="info-overlay" aria-hidden="true">
+        <div class="info-inner">
+            <div class="info-top">
+                <div class="info-main-copy">
+                    <h1 class="info-title">Motion Control System</h1>
+                    <p class="info-paragraph">
+                        Motion Control System is an experimental motion tool for orchestrating nested circular paths,
+                        re-indexing numbers as they move, and exporting clean loops for design workflows.
+                        It's designed for art directors and motion designers who want precise, parametric control
+                        without leaving the browser. By combining numeric logic, visual rhythm, and export-ready formats,
+                        the tool acts as a bridge between exploration and production.
+                    </p>
+                </div>
+
+                <div class="info-meta">
+                    <div class="info-meta-column">
+                        <div class="info-meta-label">H-T3-E1</div>
+                        <div class="info-meta-value">Visual output experimentations</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script type="module" src="main.js"></script>
+</body>
+</html>
+
